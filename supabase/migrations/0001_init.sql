@@ -180,3 +180,10 @@ alter table tasks enable row level security;
 alter table broadcasts enable row level security;
 alter table support_messages enable row level security;
 alter table notifications enable row level security;
+
+-- Server (service_role) uchun ruxsatlar. Yangi loyihalarda avtomatik berilmaydi.
+grant usage on schema public to service_role;
+grant all privileges on all tables in schema public to service_role;
+grant all privileges on all sequences in schema public to service_role;
+alter default privileges in schema public grant all on tables to service_role;
+alter default privileges in schema public grant all on sequences to service_role;
