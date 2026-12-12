@@ -165,7 +165,11 @@ export function makeMaterial(finish: Finish | undefined, color: string): THREE.M
       m = new THREE.MeshPhysicalMaterial({ color, roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.38, clearcoat: 1 });
       break;
     case "mirror":
-      m = new THREE.MeshStandardMaterial({ color, roughness: 0.02, metalness: 1 });
+      // To'liq metall oyna atrof-muhit qorong'i bo'lsa qora ko'rinadi — kumushsimon yorug' yuzaga yaqinlashtiramiz
+      m = new THREE.MeshPhysicalMaterial({
+        color: new THREE.Color(color).lerp(new THREE.Color("#dfe7ea"), 0.65),
+        roughness: 0.06, metalness: 0.45, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.4,
+      });
       break;
     default:
       m = new THREE.MeshStandardMaterial({ color, roughness: 0.82, metalness: 0 });
