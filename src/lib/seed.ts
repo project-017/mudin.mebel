@@ -226,8 +226,13 @@ export async function seedWorkers() {
 }
 
 let seeding: Promise<void> | null = null;
+let seededOk = false;
 export async function ensureSeeded() {
-  if (await db.getSetting<boolean>("seeded", false)) return;
+  if (seededOk) return;
+  if (await db.getSetting<boolean>("seeded", false)) {
+    seededOk = true;
+    return;
+  }
   if (!seeding) {
     seeding = (async () => {
       await db.setSetting("seeded", true);

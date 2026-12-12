@@ -32,7 +32,13 @@ interface ListOpts {
   eq?: Record<string, unknown>;
   order?: [string, "asc" | "desc"];
   limit?: number;
+  /** Supabase select ustunlari (masalan og'ir maydonlarni chiqarib tashlash uchun) */
+  columns?: string;
 }
+
+/** Ro'yxatlar uchun buyurtma ustunlari — og'ir `preview` rasmisiz */
+export const ORDER_LIST_COLUMNS =
+  "id,number,client_id,type,template_id,service_id,title,config,items,estimated_total,cost_total,final_price,deadline,status,payment_method,payment_status,paid_amount,phone,address,note,visit_time,admin_note,worker_ids,stage,history,created_at,updated_at";
 
 const SB_URL = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
 const SB_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -93,7 +99,7 @@ function check<T>(res: { data: T; error: { message: string } | null }): T {
 export const db = {
   async list<T = Row>(table: Table, opts: ListOpts = {}): Promise<T[]> {
     if (usingSupabase) {
-      let q = supa().from(table).select("*");
+      let q = supa().from(table).select(opts.columns || "*");
       for (const [k, v] of Object.entries(opts.eq || {})) q = q.eq(k, v as never);
       if (opts.order) q = q.order(opts.order[0], { ascending: opts.order[1] === "asc" });
       if (opts.limit) q = q.limit(opts.limit);
@@ -109,6 +115,10 @@ export const db = {
       });
     }
     if (opts.limit) rows = rows.slice(0, opts.limit);
+    if (opts.columns) {
+      const cols = opts.columns.split(",");
+      rows = rows.map((r) => Object.fromEntries(cols.filter((c) => c in r).map((c) => [c, r[c]])) as Row);
+    }
     return structuredClone(rows) as T[];
   },
 

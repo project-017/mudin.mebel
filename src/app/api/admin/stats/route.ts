@@ -1,13 +1,13 @@
 import { handle, ok } from "@/lib/api";
 import { requireAdmin } from "@/lib/auth";
-import { db, usingSupabase } from "@/lib/db";
+import { db, ORDER_LIST_COLUMNS, usingSupabase } from "@/lib/db";
 import { getBot } from "@/lib/settings";
 import type { Client, Order, SupportMessage, Template, Product, Worker } from "@/lib/types";
 
 export const GET = handle(async () => {
   await requireAdmin();
   const [orders, clients, support, templates, products, workers, bot] = await Promise.all([
-    db.list<Order>("orders", { order: ["created_at", "desc"] }),
+    db.list<Order>("orders", { columns: ORDER_LIST_COLUMNS, order: ["created_at", "desc"] }),
     db.list<Client>("clients"),
     db.list<SupportMessage>("support_messages", { eq: { read: false, sender: "client" } }),
     db.list<Template>("templates"),

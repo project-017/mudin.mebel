@@ -1,12 +1,12 @@
 import { handle, ok, body, requireClient } from "@/lib/api";
 import { HttpError } from "@/lib/auth";
-import { db } from "@/lib/db";
+import { db, ORDER_LIST_COLUMNS } from "@/lib/db";
 import { createFurnitureOrder, createRepairOrder, publicOrder } from "@/lib/orders";
 import type { Order, Selection } from "@/lib/types";
 
 export const GET = handle(async (req) => {
   const c = await requireClient(req);
-  const list = await db.list<Order>("orders", { eq: { client_id: c.id }, order: ["created_at", "desc"] });
+  const list = await db.list<Order>("orders", { columns: ORDER_LIST_COLUMNS, eq: { client_id: c.id }, order: ["created_at", "desc"] });
   return ok(list.map((o) => publicOrder({ ...o, preview: null })));
 });
 
